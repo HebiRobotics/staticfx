@@ -9,7 +9,7 @@ import java.util.function.Predicate;
  * @author Florian Enner
  * @since 09 Sep 2026
  */
-final class ClassPresent implements Predicate<String> {
+public final class ClassPresent implements Predicate<String> {
 
     @Override
     public boolean test(String className) {
