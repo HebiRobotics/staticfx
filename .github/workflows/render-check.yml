@@ -97,15 +97,10 @@ jobs:
       actions: write
     steps:
       # One artifact instead of one per job, the snapshots are named after host and configuration
-      - uses: actions/upload-artifact/merge@v4
-        with:
-          name: render-checks
-          pattern: render-check-*
-          delete-merged: true
-
       - uses: actions/download-artifact@v4
         with:
-          name: render-checks
+          pattern: render-check-*
+          merge-multiple: true
           path: snapshots
 
       - name: write the index and the summary
@@ -150,6 +145,15 @@ jobs:
           name: render-checks
           path: snapshots
           overwrite: true
+
+      # Deleted only once the merged artifact is up, so a rerun of this job still finds them
+      - name: delete the per-job artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" \
+            -q '.artifacts[] | select(.name | startswith("render-check-")) | .id' |
+            xargs -r -I{} gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/{}"
 
   # Headless loads no glass native, so one job runs the windowed app. Linux is the only runner with a display (Xvfb)
   gtk-window:
