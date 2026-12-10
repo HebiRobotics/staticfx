@@ -53,7 +53,7 @@ Then add the two artifacts in addition to your normal JavaFX dependencies:
 <dependency>
     <groupId>us.hebi.graalvm</groupId>
     <artifactId>jfx-static-feature</artifactId>
-    <version>1.3</version>
+    <version>1.4</version>
 </dependency>
 <dependency>
     <groupId>us.hebi.graalvm</groupId>
@@ -94,6 +94,7 @@ It is likely that the feature will work across different GraalVM and JavaFX vers
 
 | jfx-static/mobile-libs | jfx-static-feature | Oracle GraalVM (jdk-mobile-libs) | Notes                                  |
 |------------------------|--------------------|----------------------------------|----------------------------------------|
+| 27.0.1-1               | 1.4                | 25.6  (25.6.5.1)                 | Repaint, snapshot, CSS and image fixes |
 | 27.0.1-1               | 1.3                | 25.6  (25.6.5.1)                 | ES2, canvas and Marlin speedups        |
 | 27.0.1-1               | 1.2                | 25.6  (25.6.5.1)                 | GraalVM update, removed AWT inclusion  |
 | 27.0.1                 | 1.1.1              | 25.5  (25.5.5.0.3)               | GraalVM update, Android API 26 -> 28+  |
@@ -134,7 +135,7 @@ We currently bundle archives for `android-aarch64`, `ios-arm64` and `ios-arm64-s
 <dependency>
     <groupId>us.hebi.graalvm</groupId>
     <artifactId>jfx-static-feature</artifactId>
-    <version>1.3</version>
+    <version>1.4</version>
 </dependency>
 <dependency>
     <groupId>us.hebi.graalvm</groupId>
