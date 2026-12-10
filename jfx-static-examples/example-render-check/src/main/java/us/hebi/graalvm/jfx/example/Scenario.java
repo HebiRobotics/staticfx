@@ -32,6 +32,15 @@ interface Scenario {
                 + Base64.getEncoder().encodeToString(stylesheet.getBytes(StandardCharsets.UTF_8));
     }
 
+    // The feature's bugfixes are substitutions, so a JVM run keeps the bugs and only lists them
+    static void checkBugfix(List<String> problems, List<String> bugs) {
+        if (System.getProperty("org.graalvm.nativeimage.imagecode") != null) {
+            problems.addAll(bugs);
+        } else {
+            bugs.forEach(bug -> System.out.println("JVM keeps the bug: " + bug));
+        }
+    }
+
     // Every stage shows its window so a -Dglass.platform=Win run goes through a real peer, and closes it again
     static WritableImage snapshot(Stage window, Scene scene) {
         window.setScene(scene);
