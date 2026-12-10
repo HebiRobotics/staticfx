@@ -20,7 +20,8 @@ import javafx.stage.Stage;
  * with the labels the controls resource bundle carries, {@code robot} a window read back off the screen,
  * {@code richtext} the incubator rich text controls including an RTF import and an embedded image,
  * {@code mediaquery} the CSS media queries and conditional imports, and {@code accessible} the macOS accessibility
- * peer. A stage whose conditional
+ * peer, {@code snapshotcache} a JavaFX bug that the feature fixes, which a JVM run only
+ * lists. A stage whose conditional
  * feature is missing is skipped rather than failed.
  * The pipeline defaults to sw and follows a {@code -Dprism.order=d3d} (es2, mtl) argument, which a
  * native image accepts on the command line, so the same binary checks the GPU path, and
@@ -35,7 +36,7 @@ public class RenderCheck {
 
     private static final List<Scenario> scenarios = List.of(
             new Scene2d(), new Scene3d(), new TitleBar(), new AlertDialog(), new PopupMenu(),
-            new RobotCapture(), new RichText(), new MediaQuery(), new Accessibility());
+            new RobotCapture(), new RichText(), new MediaQuery(), new Accessibility(), new CachedSnapshot());
 
     private static final Map<String, WritableImage> snapshots = new LinkedHashMap<>();
     private static final Map<String, String> skipped = new LinkedHashMap<>();
