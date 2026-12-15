@@ -344,9 +344,12 @@ public class JfxStaticFeature implements Feature {
         }, access.findClassByName("javafx.application.Application"));
 
         // Register web/media as shared libraries if their main entry points are reachable.
-        // The required binaries are copied to the output directory from the stock platform jars.
-        sharedLibraryModules.register(access, "javafx.media", "com.sun.media.jfxmediaimpl.NativeMediaManager");
-        sharedLibraryModules.register(access, "javafx.web", "com.sun.webkit.WebPage");
+        // The required binaries are copied to the output directory from the stock platform jars. Phones have no
+        // build of either, and the jars on the build host's path would copy desktop libraries next to the image.
+        if (!isMobile()) {
+            sharedLibraryModules.register(access, "javafx.media", "com.sun.media.jfxmediaimpl.NativeMediaManager");
+            sharedLibraryModules.register(access, "javafx.web", "com.sun.webkit.WebPage");
+        }
     }
 
     @Override
