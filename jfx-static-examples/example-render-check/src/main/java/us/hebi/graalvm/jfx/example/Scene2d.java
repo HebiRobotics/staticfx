@@ -16,6 +16,7 @@ import javafx.scene.effect.ColorInput;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.effect.Light;
 import javafx.scene.effect.Lighting;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.Background;
@@ -29,7 +30,8 @@ import javafx.stage.Stage;
 
 /**
  * Solid shapes, four decora effects, a canvas, a gradient paint, a png and a jpeg decode, a control with the
- * modena stylesheet and a user stylesheet from a data URL, latin and arabic text, and a root loaded from FXML.
+ * modena stylesheet and a user stylesheet from a data URL, latin and arabic text, a root loaded from FXML, and the
+ * error of a picture that has no loader.
  *
  * @author Florian Enner
  * @since 26 Aug 2026
@@ -77,6 +79,8 @@ class Scene2d implements Scenario {
     private static final String FXML = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
             + "<fx:root type=\"javafx.scene.layout.Pane\" xmlns:fx=\"http://javafx.com/fxml/1\"/>";
 
+    private Image unreadable;
+
     @Override
     public String name() {
         return "2d";
@@ -103,6 +107,8 @@ class Scene2d implements Scenario {
         ImageView jpeg = new ImageView(Pictures.jpeg());
         jpeg.setX(JPEG_X);
         jpeg.setY(JPEG_Y);
+
+        unreadable = new Image(new ByteArrayInputStream(new byte[200]));
 
         Canvas canvas = new Canvas(CANVAS_WIDTH, CANVAS_HEIGHT);
         canvas.setLayoutX(CANVAS_X);
@@ -180,6 +186,9 @@ class Scene2d implements Scenario {
                 "the text band");
         Pixels.checkForeground(problems, image, 0, ARABIC_BASELINE - ARABIC_SIZE, WIDTH, ARABIC_SIZE, BACKGROUND,
                 "the arabic text band");
+        if (!unreadable.isError()) {
+            problems.add("a picture without a loader reports no error");
+        }
     }
 
     private static Rectangle effectSquare(int x, Color fill) {
