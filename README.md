@@ -53,7 +53,7 @@ Then add the two artifacts in addition to your normal JavaFX dependencies:
 <dependency>
     <groupId>us.hebi.graalvm</groupId>
     <artifactId>jfx-static-feature</artifactId>
-    <version>1.4</version>
+    <version>1.5</version>
 </dependency>
 <dependency>
     <groupId>us.hebi.graalvm</groupId>
@@ -94,6 +94,7 @@ It is likely that the feature will work across different GraalVM and JavaFX vers
 
 | jfx-static/mobile-libs | jfx-static-feature | Oracle GraalVM (jdk-mobile-libs) | Notes                                  |
 |------------------------|--------------------|----------------------------------|----------------------------------------|
+| 27.0.1-1               | 1.5                | 25.6  (25.6.5.1)                 | ImageIO opt-in, Android, Monocle fixes |
 | 27.0.1-1               | 1.4                | 25.6  (25.6.5.1)                 | Repaint, snapshot, CSS and image fixes |
 | 27.0.1-1               | 1.3                | 25.6  (25.6.5.1)                 | ES2, canvas and Marlin speedups        |
 | 27.0.1-1               | 1.2                | 25.6  (25.6.5.1)                 | GraalVM update, removed AWT inclusion  |
@@ -135,7 +136,7 @@ We currently bundle archives for `android-aarch64`, `ios-arm64` and `ios-arm64-s
 <dependency>
     <groupId>us.hebi.graalvm</groupId>
     <artifactId>jfx-static-feature</artifactId>
-    <version>1.4</version>
+    <version>1.5</version>
 </dependency>
 <dependency>
     <groupId>us.hebi.graalvm</groupId>
@@ -248,8 +249,11 @@ Several parts make assumptions that don't hold under native-image and have to be
 | bugfixes/SnapshotDirtyCaches | all | a snapshot refills node caches but leaves the dirty flags set, so a later change below a cached node shows neither in the next snapshot nor in the next frame, e.g., a region in a `ScrollPane` that keeps its old background after a stylesheet swap |
 | bugfixes/TextLayoutCacheKey | all | an empty text keeps the previous text's layout cache key, so the line height of an empty line depends on what was measured before and a `TextArea`'s row height varies between runs |
 | bugfixes/Es2MaskSlots | Linux, Android, iOS (ES2) | on tile-based GPUs every shape mask drawn right after a flush stalls ~1 ms, because the next mask upload waits for queued draws that still read the one mask atlas. Masks now move on to another texture after each flush that uploaded some |
+| bugfixes/Es2LightNames | Linux, Android, iOS (ES2) | every lit 3D mesh builds its light uniform names, such as `"lights[" + i + "].pos"`, as new strings in every frame, so a scene of many lit meshes allocates tens of MB per second on the render thread. The names now come from a table |
 | bugfixes/MarlinOffHeapAccess | all | shape fills spend much of their time in Marlin's off-heap accessors: each FFM access compiles into a call that checks bounds and the owner thread, once per pixel of a mask. Marlin now reads and writes the native address directly, as it did with Unsafe before JDK-8334137 |
 | bugfixes/ImageIoFallback | all | the fallback to an ImageIO based image loader keeps all of ImageIO and AWT in the image, but throws an `Error` without AWT metadata. `Image` now reports an error for anything but BMP, GIF, JPEG and PNG (iOS: what the system decodes). Desktop applications get the fallback back by registering the `getInstance()` method of `com.sun.javafx.iio.java2d.J2DImageLoaderFactory` for reflection, in addition to the metadata that AWT needs. The tracing agent records both |
+| bugfixes/MonocleCursorPixels | Monocle | every `ImageCursor` throws an `UnsupportedOperationException`: the cursor takes the array of a direct buffer, which has none |
+| bugfixes/AndroidWindowSurface | Android | after returning from the background the app renders into the EGL surface of the window it had before, so the first frame is lost, the old surface leaks and libEGL logs errors. The surface now moves to the new window before the frame |
 | bugfixes/ios/IosFonts | iOS | bold System text renders regular: the font file cache is keyed by file name and all weights share one variable font file (JDK-8246104 added the font name to the key on macOS only) |
 | bugfixes/ios/IosFontWeights | iOS | System text styled 500, 600 or 800/900 renders regular or semibold: the font loader reduces the weight to a bold flag. 600 now gets the emphasized font (SF Semibold, iOS's bold trait) like 700, 500 and 800/900 get SF Medium and SF Bold through CoreText's weight trait |
 | bugfixes/ios/IosAdvances | iOS | text is narrower than native and semibold is spaced like regular: advances come from the variable font file's default instance, so CoreText now provides them for every glyph |
